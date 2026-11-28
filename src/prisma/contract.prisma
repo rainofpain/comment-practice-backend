@@ -1,0 +1,44 @@
+// use prisma-8
+
+model Post {
+  id        Int    @id@default(autoincrement())
+  title     String
+  content   String
+  authorId  Int
+  author    User @relation(fields:[authorId], references: [id])
+  category  String
+  comments Comment[]
+}
+
+
+model User{
+  id    Int   @id@default(autoincrement())
+  email   String  @unique
+  hashPassword  String
+  posts Post[]
+  sessions RefreshSession[]
+  comments Comment[]
+
+}
+
+
+model RefreshSession {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  tokenHash String   @unique
+  expiresAt TimestamptzJsDate
+  createdAt TimestamptzJsDate @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  content   String
+  postId    Int
+  authorId  Int
+  createdAt TimestamptzJsDate() @default(now())
+
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+}
